@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Flash Sale iPhone 15</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <section class="card hero">
+        <div>
+            <p class="badge">Rikkei Store Flash Sale</p>
+            <h1 th:text="${product != null ? product.productName : 'iPhone 15'}">iPhone 15</h1>
+            <p class="price" th:if="${product != null}" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">22,990,000 VND</p>
+            <p class="stock" th:if="${product != null}">Còn lại: <strong th:text="${product.stock}">5</strong> sản phẩm</p>
+            <p class="stock" th:unless="${product != null}">Chưa có dữ liệu sản phẩm.</p>
+        </div>
+
+        <form th:action="@{/buy-now}" method="post" class="buy-form">
+            <label for="quantity">Số lượng</label>
+            <input id="quantity" type="number" name="quantity" min="1" value="1">
+            <button type="submit" th:disabled="${product == null || product.stock <= 0}">Mua ngay</button>
+        </form>
+    </section>
+
+    <div th:if="${message}" th:class="${success} ? 'alert success' : 'alert error'">
+        <span th:text="${message}">Thông báo</span>
+        <strong th:if="${orderCode}" th:text="' - Mã đơn: ' + ${orderCode}"></strong>
+    </div>
+
+    <section class="card">
+        <h2>Đơn hàng mới nhất</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Tổng tiền</th>
+                <th>Thời gian</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.orderCode}">FS001</td>
+                <td th:text="${order.product.productName}">iPhone 15</td>
+                <td th:text="${order.quantity}">1</td>
+                <td th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">22,990,000 VND</td>
+                <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm:ss')}">24/04/2026</td>
+            </tr>
+            <tr th:if="${orders == null || orders.isEmpty()}">
+                <td colspan="5">Chưa có đơn hàng nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>
